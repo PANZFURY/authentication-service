@@ -10,6 +10,6 @@ spring:
     show-sql: false
 
 jwt:
-  secret: change-me-to-very-secure-secret-that-is-long
+  secret: secret_sad_but_true_blya1234567890
   expiration: 900000
   refresh-expiration: 604800000
