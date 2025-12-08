@@ -40,11 +40,6 @@ public class AuthServiceImpl implements AuthService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    @Bean
-    public BCryptPasswordEncoder bCryptPasswordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
-
     @Transactional
     @Override
     public AuthResponse login(AuthRequest request) {
@@ -52,6 +47,7 @@ public class AuthServiceImpl implements AuthService {
         Credential cred = credentialRepository.findByUsername(request.username())
                 .orElseThrow(() -> new EntityNotFoundException("Invalid username or password"));
 
+        System.out.println(cred);
         if (!cred.isActive()) throw new EntityNotFoundException("Credential is disabled");
 
         if (!passwordEncoder.matches(request.password(), cred.getPasswordHash())) {
@@ -62,6 +58,7 @@ public class AuthServiceImpl implements AuthService {
         String refresh = jwtProvider.generateRefreshToken(cred.getUserId());
 
         Jws<io.jsonwebtoken.Claims> parsed = jwtProvider.validateToken(refresh);
+        System.out.println(parsed);
         String jti = parsed.getBody().getId();
         RefreshToken rt = new RefreshToken();
         rt.setCredentialId(cred.getId());

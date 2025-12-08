@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.*;
 import practical.task.authenticationservice.dto.request.AuthRequest;
 import practical.task.authenticationservice.dto.request.RefreshRequest;
 import practical.task.authenticationservice.dto.response.AuthResponse;
+import practical.task.authenticationservice.exception.MissingTokenException;
 import practical.task.authenticationservice.service.AuthService;
 
 @RestController
@@ -31,14 +32,10 @@ public class AuthController {
     @PostMapping("/validate")
     public ResponseEntity<?> validate(@RequestHeader("Authorization") String authHeader) {
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            return ResponseEntity.badRequest().body("Missing Bearer token");
+            throw new MissingTokenException("Missing Bearer token");
         }
         String token = authHeader.substring(7);
-        try {
-            var claims = authService.validateToken(token);
-            return ResponseEntity.ok(claims);
-        } catch (Exception e) {
-            return ResponseEntity.status(401).body("Invalid token: " + e.getMessage());
-        }
+        var claims = authService.validateToken(token);
+        return ResponseEntity.ok(claims);
     }
 }
