@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: jdbc:postgresql://postgres:5432/auth_db
-    username: auth_user
-    password: auth_pass
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
 
   jpa:
     hibernate:
@@ -10,6 +10,6 @@ spring:
     show-sql: false
 
 jwt:
-  secret: secret_sad_but_true_blya1234567890
+  secret: ${AUTH_SECRET}
   expiration: 900000
   refresh-expiration: 604800000
