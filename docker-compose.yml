@@ -5,10 +5,12 @@ services:
     image: postgres:16
     container_name: auth_postgres
     restart: always
+    env_file:
+      - .env.docker
     environment:
-      POSTGRES_USER: auth_user
-      POSTGRES_PASSWORD: auth_pass
-      POSTGRES_DB: auth_db
+      POSTGRES_USER: ${DOCKER_POSTGRES_USERNAME:-auth_user}
+      POSTGRES_PASSWORD: ${DOCKER_POSTGRES_PASSWORD:-auth_pass}
+      POSTGRES_DB: ${DOCKER_POSTGRES_DB:-auth_db}
     ports:
       - "5432:5432"
     volumes:
@@ -17,17 +19,19 @@ services:
 
   auth-service:
     build: .
+    env_file:
+      - .env.docker
     container_name: auth_service
     restart: always
     depends_on:
       - postgres
     environment:
       SPRING_PROFILES_ACTIVE: docker
-      DB_URL: jdbc:postgresql://postgres:5432/auth_db
-      DB_USERNAME: auth_user
-      DB_PASSWORD: auth_pass
+      DB_URL: ${DB_URL}
+      DB_USERNAME: ${DOCKER_POSTGRES_USERNAME}
+      DB_PASSWORD: ${DOCKER_POSTGRES_PASSWORD}
 
-      JWT_SECRET: "secret"
+      JWT_SECRET: ${AUTH_SECRET}
       JWT_EXPIRATION: 3600000
       JWT_REFRESH_EXPIRATION: 604800000
 
